@@ -17,7 +17,7 @@ $(BUILD):
 $(BUILD)/tests: $(SRC) $(TESTS) $(HEADERS) | $(BUILD)
 	$(CXX) $(CXXFLAGS) $(SRC) $(TESTS) -o $@
 
-$(BUILD)/bench: $(SRC) $(BENCH) $(HEADERS) | $(BUILD)
+$(BUILD)/bench: $(SRC) $(BENCH) $(HEADERS) $(wildcard bench/*.hpp) | $(BUILD)
 	$(CXX) $(CXXFLAGS) $(SRC) $(BENCH) -o $@
 
 test: $(BUILD)/tests
