@@ -780,3 +780,34 @@ recursive function. Our tree handles the same input, as checked by the large
 tests.
 
 ## Legacy and real-world use
+Splay trees are used in real software, usually where a search tree is needed,
+the accesses have locality, and the extra writes of splaying do not matter.
+We list only uses we could check in the source code or the documentation of
+each project (December 2026).
+
+- **GCC.** The GNU compiler collection includes a general splay tree in its
+  support library, libiberty (`libiberty/splay-tree.c`), which splays bottom
+  up as in the paper. The compiler uses it in several places; for example,
+  when it processes OpenMP directives it keeps the variables of each context
+  in one of these trees (`gcc/gimplify.cc`). The C++ library of GCC also
+  offers a splay tree as an extension, `__gnu_pbds::tree` with
+  `splay_tree_tag`, which we tested under "Practical costs".
+- **FreeBSD.** The kernel keeps the memory regions of each process in a splay
+  tree (`vm_map_splay` in `sys/vm/vm_map.c`). The comment in the code
+  describes it as "the Sleator and Tarjan top-down splay algorithm", adapted
+  to maintain extra information in each node (the largest free gap in the
+  subtree) and to use the otherwise null pointers as links to the predecessor
+  and successor. It also notes that the map must be locked: as discussed
+  under "Practical costs", a splay tree changes even when it is only read.
+- **Windows.** The Windows kernel's run-time library provides splay tree
+  routines to drivers, such as `RtlSplay`, documented by Microsoft in the
+  Windows Driver Kit.
+- **Squid.** The Squid web proxy cache stores lists of IP addresses used in
+  its access control rules in a splay tree (`include/splay.h`,
+  `src/acl/Ip.h`).
+
+Not every system chose splay trees: the `std::map` of the GNU C++ library,
+which we used as a baseline, is a red-black tree, which never changes on a
+lookup. Our measurements show the trade-off behind these choices: splaying
+costs a constant factor on every lookup, and pays off when the same keys are
+used again and again.
