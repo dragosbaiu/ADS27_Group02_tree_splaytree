@@ -39,4 +39,11 @@
 - **ACM Paris Kanellakis Theory and Practice Award (1999)**, Sleator and Tarjan.
   https://awards.acm.org/award-recipients/tarjan_1092048
   - **Used for:** Recognition paragraph (History).
-
+  - 
+## Real-world uses
+- **GCC, libiberty splay tree:** https://github.com/gcc-mirror/gcc/blob/master/libiberty/splay-tree.c
+- **GCC, use in OpenMP gimplification:** https://github.com/gcc-mirror/gcc/blob/master/gcc/gimplify.cc
+- **FreeBSD, `vm_map_splay`:** https://github.com/freebsd/freebsd-src/blob/main/sys/vm/vm_map.c
+- **Microsoft, `RtlSplay` (Windows Driver Kit):** https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ntddk/nf-ntddk-rtlsplay
+- **Squid, splay tree and IP access lists:** https://github.com/squid-cache/squid/blob/master/include/splay.h, https://github.com/squid-cache/squid/blob/master/src/acl/Ip.h
+  - **Used for:** Legacy and real-world use.
