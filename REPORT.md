@@ -573,5 +573,81 @@ Harmon, Iacono and Pătraşcu), a different structure built to be within a
 factor O(log log n) of the optimum.
 
 ## Experimental evaluation
+### Experiment setup
+
+The benchmark program is `bench/bench_main.cpp`. `scripts/run_benchmarks.sh`
+builds it from scratch with the course flags, records the machine it runs on
+in `results/environment.txt` and writes one CSV row per measurement to
+`results/bench.csv`. `scripts/plot_results.py` makes the plots in
+`results/plots/` from that file.
+
+**Structures.** We compare three structures with the same interface:
+
+- our splay tree;
+- a plain binary search tree (`bench/PlainBST`): the same insert and search,
+  without any rotation, and counting comparisons and depth in the same way as
+  the splay tree. It shows what splaying costs and what it saves;
+- `std::map` from the GNU C++ library, a red-black tree, as the balanced
+  structure used in practice. Its internal operations are not visible, so for
+  it we measure only time.
+
+**Operations.** For each size n we first insert n keys (build phase) and then
+perform n lookups (query phase). The two phases are timed separately with
+`std::chrono::steady_clock`, and each has its own metrics. The keys are the
+integers 0 to n − 1 and every lookup asks for a key that is present.
+
+**Sizes and repeats.** n goes from 2¹⁰ to 2²⁰, doubling each time. Every
+measurement is repeated five times, with the seeds 42 to 46, and the plots
+show the median of the five runs.
+
+**Workloads.** Each workload is chosen to test one of the results under
+"Theorems and worst case":
+
+- uniform: keys inserted in a random order, and each
+  lookup chooses a key uniformly at random. There is no locality to exploit,
+  so this tests the balance theorem;
+- Zipf, with s = 0.8, 1.0 and 1.2: the key with popularity rank k is looked up
+  with probability proportional to 1/kˢ, so a few keys get most of the
+  lookups, more so as s grows. This tests static optimality. The ranks are
+  given by a second random permutation, independent of the insertion order,
+  so that the most popular key is not also the first one inserted, which
+  would put it at the root of the plain tree;
+- working set: every lookup is one of the same 256 keys, chosen uniformly.
+  The working set theorem predicts a cost that depends on 256, not on n;
+- sorted: the keys are inserted in increasing order and then looked up in
+  increasing order. This is the worst case for the plain tree, which becomes
+  a path, and the case of sequential access mentioned under "Variants and
+  open problems".
+
+Except for the sorted workload, all workloads use the same insertion order
+for a given seed, so they start from the same tree. The sorted workload uses
+no random numbers, so its `seed` column is 0, and its five repeats differ
+only in timing.
+
+On sorted input the plain tree takes about n²/2 comparisons per phase, so we
+run it only up to n = 2¹⁵; at 2²⁰ one phase would take about 5.5 · 10¹¹
+comparisons.
+
+**Random numbers.** We use `std::mt19937_64`, whose output the C++ standard
+fixes exactly, and turn its output into keys ourselves (with `%`, and with the
+top 53 bits for the Zipf sampler) instead of using the standard
+distributions, whose results may differ between library implementations.
+With the same seeds, the inputs, and therefore the comparison and rotation
+counts, should be the same on every platform. The Zipf sampler uses floating
+point, so in principle a rounding difference could change a few of its
+lookups.
+
+**Checks.** All three structures receive exactly the same keys and lookups.
+For every size and repeat, the program adds up the values returned by the
+lookups of each structure and stops with an error if the sums differ. This
+also keeps the compiler from removing lookups whose result is never used.
+
+**Machine.** The results in this report come from one run on an AMD Ryzen 7
+5800X (8 cores, 16 threads; the program uses one) under Ubuntu 26.04.1 in
+WSL2 on Windows, compiled with g++ 15.2.0 and
+`-std=c++20 -O2 -Wall -Wextra -Werror`. `results/environment.txt` records
+these details together with the commit that was measured. Timings under WSL2
+can be affected by other programs running on Windows; comparisons and
+rotations are not affected.
 
 ## Legacy and real-world use
