@@ -650,4 +650,89 @@ these details together with the commit that was measured. Timings under WSL2
 can be affected by other programs running on Windows; comparisons and
 rotations are not affected.
 
+### Results
+
+All numbers below are medians of the five runs, per lookup in the query
+phase, from `results/bench.csv`.
+
+**Uniform lookups: logarithmic, as the balance theorem says.** With no
+locality, the splay tree does 11.5 rotations per lookup at n = 2¹⁰ and 26.0 at
+n = 2²⁰. Each doubling of n adds about 1.45, so the cost grows like
+1.45 log₂ n, well below the amortized bound of 3 log₂ n + 1 (61 at n = 2²⁰).
+The plain tree, built from the same random insertion order, needs about as
+many comparisons (25.7 at 2²⁰, against 27.0 for the splay tree): random
+insertions already give it a shape of logarithmic depth, so on this input
+splaying has nothing to improve.
+
+Individual nodes are deeper in the splay tree: the deepest lookup reaches
+depth 59 at n = 2²⁰, against 48 in the plain tree. The bound is on the
+average over the sequence, not on each lookup.
+
+![Splay tree: rotations per lookup for every workload, with log₂ n for
+reference](results/plots/splay_rotations_per_op.png)
+
+**Skewed lookups: the cost follows the access frequencies.** With Zipf
+lookups the splay tree does fewer comparisons the more skewed the
+distribution, while the plain tree stays at about 26 for every s, because its
+shape never changes. At n = 2²⁰ the splay tree needs 23.1, 17.1 and 10.2
+comparisons per lookup for s = 0.8, 1.0 and 1.2, and for s = 1.2 the cost
+grows only from 7.1 to 10.2 over the whole range of n. As a reference we use
+the entropy H of the access distribution, since the static optimality bound
+is O(m + Σ q(i) log(m / q(i))), which is m times the entropy of the observed
+frequencies plus m. The measured comparisons stay between 1.16 and 1.32
+times H (for example 10.2 against H = 8.6 for s = 1.2 at n = 2²⁰). The
+theorem assumes that every item is accessed at least once, which does not
+hold here, as many keys are never looked up, so this is a comparison of
+trends rather than a test of the exact bound.
+
+**Working set: independent of n.** When every lookup is one of 256 keys, the
+splay tree does about 8.6 rotations per lookup at every size from 2¹⁰ to 2²⁰,
+close to log₂ 256 = 8, while the plain tree grows from 11.8 to 25.9
+comparisons. This is what the working set theorem predicts: the cost depends
+on how many different keys were used recently, not on how many keys are
+stored.
+
+![Comparisons per lookup for the splay tree and the plain tree, with log₂ n
+for reference](results/plots/comparisons_per_op.png)
+
+**Sorted input: linear in total for splay, quadratic for the plain tree.**
+Inserting the keys in increasing order costs the splay tree one rotation per
+insertion, but leaves it as a path of n nodes, as described under "Theorems
+and worst case"; the first lookup goes down to depth n. Looking up all keys
+in increasing order then costs 4.4 rotations per lookup on average for every
+n, so O(n) in total, in line with the sequential access result. The plain
+tree also becomes a path, but it stays one: every lookup of key k costs
+k + 1 comparisons, (n + 1) / 2 on average, which is why we stop it at
+n = 2¹⁵.
+
+**Time: where splay wins and where it loses.** The counts follow the theory,
+but the running times tell a different story:
+
+| workload (n = 2²⁰) | splay | plain BST | `std::map` |
+|---|---|---|---|
+| uniform | 894 ns | 306 ns | 416 ns |
+| Zipf, s = 0.8 | 650 ns | 279 ns | 347 ns |
+| Zipf, s = 1.0 | 392 ns | 225 ns | 248 ns |
+| Zipf, s = 1.2 | 168 ns | 143 ns | 134 ns |
+| working set | 78 ns | 101 ns | 68 ns |
+| sorted | 32 ns | (not run) | 40 ns |
+
+- The splay tree is the slowest of the three on uniform and Zipf lookups at
+  every size, even where it does fewer comparisons than the plain tree. At
+  n = 2¹⁰ it is about four times slower than the plain tree on uniform
+  lookups (100 ns against 21 ns).
+- The gap shrinks as the lookups become more skewed: from 2.9 times the
+  plain tree on uniform lookups to 1.2 times for s = 1.2.
+- On the working set its time stays at about 80 ns for every n, while the
+  plain tree gets slower as n grows and is overtaken at about n = 2¹⁸.
+  `std::map` is still slightly faster.
+- On sorted input it is the fastest structure, and the plain tree is
+  unusable beyond small sizes (about 0.7 ms per lookup at n = 2¹⁵).
+
+So the splay tree pays a constant factor on every lookup, and wins only when
+the lookups have enough locality, or a structure that ruins an unbalanced
+tree. The reasons are discussed under "Practical costs".
+
+![Query time per lookup for the three structures](results/plots/time_per_op.png)
+
 ## Legacy and real-world use
