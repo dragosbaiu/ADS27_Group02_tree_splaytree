@@ -13,3 +13,41 @@ Journal of the ACM 32(3):652–686, 1985. https://doi.org/10.1145/3828.3835
 
 Implementation of the splay tree in C++20, following the original paper, with tests and benchmarks.
 The analysis and the history of the algorithm are in REPORT.md.
+
+## Requirements
+- Linux (or WSL2 on Windows), with `make` and g++ 12 or newer.
+  Leak detection in `make asan` does not work on macOS.
+- For the plots only: Python 3 with pandas and matplotlib
+  (on Ubuntu: `sudo apt install python3-pandas python3-matplotlib`).
+
+## Build and test
+```bash
+make test     # build with -std=c++20 -O2 -Wall -Wextra -Werror and run all tests
+make asan     # same tests with AddressSanitizer (memory errors and leaks)
+make clean    # remove build/
+```
+Both test commands exit with a non-zero status if any check fails.
+
+## Benchmarks
+```bash
+./scripts/run_benchmarks.sh      # takes a few minutes
+python3 scripts/plot_results.py
+```
+The first command rebuilds the benchmark from scratch, runs every structure
+and workload, and writes `results/bench.csv` and `results/environment.txt`
+(CPU, OS, compiler, commit). The second makes the plots in `results/plots/`
+from the CSV. The files in `results/` are from the run described in
+REPORT.md; running the script again overwrites them. Timings depend on the
+machine, but with the same seeds the comparison and rotation counts should
+be the same.
+
+`make bench` builds the benchmark and prints the CSV to the terminal instead.
+
+## Repository layout
+- `include/`, `src/`: the splay tree (`SearchTree`) and the metrics header
+- `tests/`: unit, random and large tests
+- `bench/`: benchmark program and the two baselines (plain BST, `std::map` wrapper)
+- `scripts/`: benchmark and plotting scripts
+- `results/`: benchmark data and plots
+- `docs/`: sources and notes on the paper
+- `REPORT.md`: the report
