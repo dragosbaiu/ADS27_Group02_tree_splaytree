@@ -735,4 +735,48 @@ tree. The reasons are discussed under "Practical costs".
 
 ![Query time per lookup for the three structures](results/plots/time_per_op.png)
 
+### Practical costs
+
+**Every lookup is also a write.** In a plain search tree or a red-black tree a
+lookup only reads nodes. In a splay tree it also restructures the tree: each
+rotation in our code writes five or six pointers, spread over up to four nodes
+(the node, its parent, its grandparent and the subtree that changes side). With
+uniform lookups at n = 2²⁰ the splay tree does 26 rotations per lookup, so well
+over a hundred pointer writes, against none for the other two structures. This
+work shows even when the whole tree fits in the processor's caches: at
+n = 2¹⁰ the splay tree spends about 8 ns per node visited, the plain tree about
+1.8 ns. The same writes are the reason `find` cannot be a true read-only
+operation (see Implementation), and why two threads cannot even look up keys at
+the same time without a lock.
+
+**Memory and caches.** Each insertion of a new key allocates one node with
+`new`. Our node holds a key, a value and three pointers, 32 bytes on a 64-bit
+system; the plain tree's node has no parent pointer and takes 24 bytes; a node
+of `std::map` in the GNU library takes 40 bytes (a colour, three pointers, the
+key and the value). The allocator adds its own header and alignment: with the
+GNU C library, consecutive nodes end up 48, 32 and 48 bytes apart. So in
+practice the parent pointer costs 16 bytes per node, and at n = 2²⁰ the splay
+tree occupies about 48 MiB.
+
+The number of nodes visited per lookup grows like log n, but the time per node
+does not stay constant: with uniform lookups it grows from 8.0 to 33.1 ns for
+the splay tree and from 1.8 to 11.9 ns for the plain tree as n goes from 2¹⁰
+to 2²⁰, with the largest increase above 2¹⁷ nodes. The most likely cause is
+that the trees no longer fit in the caches, so following a pointer to a node
+that was not used recently has to wait for main memory; we did not measure
+cache misses directly. Where the nodes are in memory matters as well: the
+nodes are allocated in insertion order, and on sorted input the plain tree
+visits them in exactly that order, at about 1.3 ns per node, much faster than
+any random visit.
+
+**Iterative, not recursive.** As explained under Implementation, every function
+of our tree is iterative, because a splay tree can become a path of n nodes. A
+recursive function on such a path needs one stack frame per node, and the
+default stack of a Linux program is usually 8 MiB. This is not only a
+theoretical risk: the splay tree included with GCC (`__gnu_pbds::tree` with
+`splay_tree_tag`) crashes with a segmentation fault when it is destroyed after
+inserting 10⁶ keys in increasing order, because it frees its nodes with a
+recursive function. Our tree handles the same input, as checked by the large
+tests.
+
 ## Legacy and real-world use
