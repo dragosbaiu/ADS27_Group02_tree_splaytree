@@ -5,7 +5,6 @@ Group 02 – Algorithms and Data Structures, Part I, University of Trento, 2026/
 ## Members
 - Francesco Gissara
 - Dragos Baiu
-- Abderrahmane Lemgoud
 
 ## Algorithm
 Splay tree, from D. D. Sleator and R. E. Tarjan, "Self-Adjusting Binary Search Trees",
@@ -42,6 +41,27 @@ machine, but with the same seeds the comparison and rotation counts should
 be the same.
 
 `make bench` builds the benchmark and prints the CSV to the terminal instead.
+
+## Effort division
+The group has two members.
+
+**Dragos Baiu**
+- Implementation (`include/`, `src/`): `Node` and `SearchTree` class, rotations,
+  splay, insert, find, iterative inorder, iterative clear and destructor, tree metrics.
+- Tests (`tests/`): test setup and edge cases, invariant checker and random tests,
+  one test per rotation case, test with 1e6 sorted keys.
+- Build: Makefile with the course flags, AddressSanitizer target.
+- Notes and report: notes on splaying and updates (`docs/notes/`), pseudocode for
+  splay, access and insert, ambiguities and our choices, terminology and curiosities.
+
+**Francesco Gissara**
+- Project structure and `ADS_metrics.hpp` in the repository.
+- Benchmarks (`bench/`, `scripts/`, `results/`): benchmark program, plain BST and
+  `std::map` baselines, uniform, sorted, Zipf and working set workloads, script to
+  run everything, plots.
+- Report: sources, authors and context, what existed before, amortized analysis,
+  theorems and worst case, variants and open problems, implementation choices,
+  testing, experiment setup, results, practical costs, real-world uses.
 
 ## Repository layout
 - `include/`, `src/`: the splay tree (`SearchTree`) and the metrics header
