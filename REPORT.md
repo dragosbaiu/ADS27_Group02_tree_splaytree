@@ -20,6 +20,13 @@ above, and the heaps (skew heaps) into "Self-Adjusting Heaps", SIAM Journal on C
 15(1), 1986. The JACM paper itself says that some of its results first appeared in
 preliminary form in a conference paper.
 
+**Use of AI**
+
+We used AI (Claude, by Anthropic) only under our supervision, and only
+after we had divided the work into subtasks. We used it to generate text, so that the
+wording of the report would be more coherent, to explain coding concepts that weren't 
+familiar to us before, and to improve parts of our code.
+
 ## History and context
 
 ### Authors and context
