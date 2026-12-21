@@ -20,10 +20,68 @@ above, and the heaps (skew heaps) into "Self-Adjusting Heaps", SIAM Journal on C
 15(1), 1986. The JACM paper itself says that some of its results first appeared in
 preliminary form in a conference paper.
 
+**Secondary sources**
+
+Each source is followed by what we used it for. Works that the text mentions
+but that we know only through the sources below are marked "cited via".
+
+- D. D. Sleator and R. E. Tarjan. Self-Adjusting Heaps. SIAM Journal on
+  Computing, 15(1), 1986. https://doi.org/10.1137/0215004
+  Used for: where the heap half of the 1983 paper ended up (History).
+- B. Allen and J. I. Munro. Self-Organizing Binary Search Trees. Journal of the
+  ACM, 25(4):526–535, 1978. https://doi.org/10.1145/322092.322094
+  Cited via Sleator and Tarjan (1985).
+- J. R. Bitner. Heuristics That Dynamically Organize Data Structures. SIAM
+  Journal on Computing, 8(1):82–110, 1979. https://doi.org/10.1137/0208007
+  Cited via Sleator and Tarjan (1985).
+  Used for (both): single rotation and move to root, the heuristics splaying
+  improves on (Terminology and curiosities).
+- Balanced, optimum and biased trees, all cited via Sleator and Tarjan (1985).
+  Used for: What existed before.
+  - G. M. Adel'son-Vel'skii and E. M. Landis. An algorithm for the organization
+    of information. Doklady Akademii Nauk SSSR, 146(2):263–266, 1962 (in
+    Russian; English translation in Soviet Mathematics Doklady, 3:1259–1263).
+  - R. Bayer and E. M. McCreight. Organization and maintenance of large ordered
+    indexes. Acta Informatica, 1(3):173–189, 1972.
+    https://doi.org/10.1007/BF00288683
+  - J. Nievergelt and E. M. Reingold. Binary search trees of bounded balance.
+    SIAM Journal on Computing, 2(1):33–43, 1973.
+    https://doi.org/10.1137/0202005
+  - D. E. Knuth. Optimum binary search trees. Acta Informatica, 1(1):14–25,
+    1971. https://doi.org/10.1007/BF00264289
+  - S. W. Bent, D. D. Sleator and R. E. Tarjan. Biased search trees. SIAM
+    Journal on Computing, 14(3):545–568, 1985.
+    https://doi.org/10.1137/0214041
+- T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein. Introduction to
+  Algorithms, 4th ed. MIT Press, 2022. ISBN 978-0262046305.
+  Used for: the pseudocode style (Reconstruction and pseudocode).
+- J. Iacono. In Pursuit of the Dynamic Optimality Conjecture. In Space-Efficient
+  Data Structures, Streams, and Algorithms, LNCS 8066, Springer, 2013.
+  https://doi.org/10.1007/978-3-642-40273-9_16 (arXiv: https://arxiv.org/abs/1306.0207)
+  Used for: the state of the dynamic optimality conjecture, including the work
+  of Cole and others and Tango trees (Variants and open problems).
+- ACM Paris Kanellakis Theory and Practice Award (1999), Sleator and Tarjan.
+  https://awards.acm.org/award-recipients/tarjan_1092048
+  Used for: the recognition paragraph (History).
+- Computer History Museum timeline, https://www.computerhistory.org/timeline/1981/
+  and https://www.computerhistory.org/timeline/1983/
+  Used for: the memory sizes of computers of the time (Concerns of the time).
+- Source code and documentation of the projects in Legacy and real-world use:
+  GCC, https://github.com/gcc-mirror/gcc/blob/master/libiberty/splay-tree.c and
+  https://github.com/gcc-mirror/gcc/blob/master/gcc/gimplify.cc;
+  FreeBSD, https://github.com/freebsd/freebsd-src/blob/main/sys/vm/vm_map.c;
+  Microsoft, https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/ntddk/nf-ntddk-rtlsplay;
+  Squid, https://github.com/squid-cache/squid/blob/master/include/splay.h and
+  https://github.com/squid-cache/squid/blob/master/src/acl/Ip.h
+
+Other works named in the text (Rivest, Huddleston, and the Tango trees of
+Demaine, Harmon, Iacono and Pătraşcu) are mentioned as the sources above report
+them.
+
 **Use of AI**
 
 We used AI (Claude, by Anthropic) only under our supervision, and only
-after we had divided the work into subtasks. We used it to generate text, so that the
+after we had divided the work into subtasks. We used it to paraphrase text, so that the
 wording of the report would be more coherent, to explain coding concepts that weren't 
 familiar to us before, and to improve parts of our code.
 
@@ -261,7 +319,7 @@ constraints. These are our decisions.
 |---|---|---|
 | Inserting a key that is already in the tree | Not covered (it treats items as distinct) | Update the value and splay that node, so a key appears only once |
 | Which node to splay when the key is not found | The last node visited | Same as the paper |
-| Bottom-up or top-down splaying | Both, with the same amortized bounds | Bottom-up, because the course `Node` has a parent pointer. Top-down is the optional #24 |
+| Bottom-up or top-down splaying | Both, with the same amortized bounds | Bottom-up, because the course `Node` has a parent pointer. We did not implement top-down splaying |
 | `find` is `const` in the course interface, but splaying changes the tree | Not applicable (the paper doesn't deal with C++) | The root pointer is `mutable` |
 
 **About `const find`.** Splaying never changes the set of keys and values,
@@ -368,6 +426,19 @@ as an oracle. After every operation it checks that `find` gives the same answer
 and value as the map, that an inserted key ends up at the root, that the
 invariants hold and that `inorder` returns exactly the map's keys. If a check
 fails, the seed is printed so the run can be repeated.
+
+**Why rotation keeps the order.** Let x be the left child of p, with x's
+subtrees A (left) and B (right) and p's right subtree C. Before the rotation,
+the keys of p's subtree in order are A, x, B, p, C. After it, x is the root of
+that subtree, with A on the left and p on the right, and p has B and C as its
+subtrees; reading it in order again gives A, x, B, p, C. The mirror case is
+symmetric. So a rotation changes which node is the root of the subtree, not the
+order of its keys: nothing outside the subtree is affected, except the pointer
+from the grandparent (or the tree's root), which `rotate` updates. Splaying is
+a sequence of rotations, so it keeps the order too. What a rotation can get
+wrong is its pointers: it changes three parent pointers, those of B's root, p
+and x. The invariant checker, which runs after every operation of the random
+tests, and the exact-shape tests below check this.
 
 **Rotation cases.** For each case of a splaying step, zig, zig-zig and zig-zag,
 and for its mirror image, the test builds a small tree without splaying,
@@ -693,8 +764,8 @@ hold here, as many keys are never looked up, so this is a comparison of
 trends rather than a test of the exact bound.
 
 **Working set: independent of n.** When every lookup is one of 256 keys, the
-splay tree does about 8.6 rotations per lookup at every size from 2¹⁰ to 2²⁰,
-close to log₂ 256 = 8, while the plain tree grows from 11.8 to 25.9
+splay tree does between 8.6 and 9.2 rotations per lookup at every size from 2¹⁰
+to 2²⁰ (8.6 from about 2¹⁶ on), close to log₂ 256 = 8, while the plain tree grows from 11.8 to 25.9
 comparisons. This is what the working set theorem predicts: the cost depends
 on how many different keys were used recently, not on how many keys are
 stored.
