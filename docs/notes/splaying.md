@@ -93,4 +93,4 @@ n = number of items, m = number of accesses.
 The paper also combines them into one unified theorem.
 
 These are the claims our benchmarks test: uniform (balance), Zipf (static
-optimality), sequential (finger), working set.
+optimality), sequential (sequential access), working set.
