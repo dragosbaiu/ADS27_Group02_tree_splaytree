@@ -82,7 +82,7 @@ them.
 
 We used AI (Claude, by Anthropic) only under our supervision, and only
 after we had divided the work into subtasks. We used it to paraphrase text, so that the
-wording of the report would be more coherent, to explain coding concepts that weren't 
+wording of the report would be more coherent, to get explanations of coding concepts that weren't 
 familiar to us before, and to improve parts of our code.
 
 ## History and context
